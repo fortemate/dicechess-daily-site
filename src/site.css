@@ -62,24 +62,10 @@ em { color: var(--gold); font-weight: inherit; }
   color: var(--title);
 }
 .brand-mark {
-  display: grid;
-  place-items: center;
   width: 1.55rem;
   height: 1.55rem;
-  border: 1px solid var(--gold);
-  border-radius: .34rem;
-  transform: rotate(-12deg);
-  position: relative;
+  flex: none;
 }
-.brand-mark i {
-  position: absolute;
-  width: .21rem;
-  height: .21rem;
-  border-radius: 50%;
-  background: var(--gold);
-}
-.brand-mark i:first-child { top: .27rem; left: .27rem; }
-.brand-mark i:last-child { bottom: .27rem; right: .27rem; }
 .site-header nav {
   display: flex;
   gap: clamp(1.25rem, 3vw, 2.45rem);
