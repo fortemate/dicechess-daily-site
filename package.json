@@ -1,0 +1,17 @@
+{
+  "name": "@fortemate/dicechess-daily-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26.8.2 <27" },
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@fontsource/instrument-serif": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.2",
+    "astro": "7.4.13"
+  }
+}

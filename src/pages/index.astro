@@ -1,0 +1,225 @@
+---
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource-variable/manrope/wght.css';
+import '../site.css';
+
+const base = import.meta.env.BASE_URL;
+const media = (name: string) => `${base}media/${name}`;
+const home = 'https://fortemate.com/';
+const community = 'https://www.reddit.com/r/Fortemate/';
+const demo = 'https://www.reddit.com/r/dicechess_daily_dev/comments/1yb96w3/dice_chess_daily_20261202/';
+const repo = 'https://github.com/fortemate/dicechess-reddit';
+const engine = 'https://fortemate.github.io/dicechess-engine/';
+const devpost = 'https://devpost.com/software/dice-chess-daily';
+const title = 'Dice Chess Daily by Fortemate';
+const canonical = new URL(base, Astro.site).href;
+const description = 'A daily Dice Chess gauntlet for Reddit. Everyone starts with the same opening roll. Face six challengers from Rolly to Ashby.';
+
+const dice = [
+  { icon: 'p', name: 'Pawn' },
+  { icon: 'n', name: 'Knight' },
+  { icon: 'r', name: 'Rook' },
+];
+
+const opponents = [
+  {
+    id: 'rolly', name: 'Rolly', creature: 'Forest pixie', algorithm: 'Random King Capture',
+    color: '#b7cc79', style: 'Trusts a lucky roll and picks a random legal turn. If she can take your king on her very first move, she will.',
+  },
+  {
+    id: 'grabby', name: 'Grabby', creature: 'Treasure goblin', algorithm: 'Greedy',
+    color: '#f1bf79', style: 'Looks for the turn that earns him the most material. Before you spend your last die, check what you’re leaving within reach.',
+  },
+  {
+    id: 'rampage', name: 'Rampage', creature: 'Little imp', algorithm: 'Checkmate-aware',
+    color: '#f5a086', style: 'Pushes into your territory and looks for ways to threaten your king while keeping his own safe.',
+  },
+  {
+    id: 'prowla', name: 'Prowla', creature: 'Cat sorceress', algorithm: 'Greedy v2',
+    color: '#edaed0', style: 'Takes material when she can get away with it. Her evaluation pays extra attention to exposed kings and loose pieces.',
+  },
+  {
+    id: 'thinkle', name: 'Thinkle', creature: 'Star wizard', algorithm: 'Aggressive',
+    color: '#a6bdf8', style: 'Advances pawns and brings his pieces into attack. A quiet-looking roll can turn into pressure on your king.',
+  },
+  {
+    id: 'ashby', name: 'Ashby', creature: 'Mountain dragon', algorithm: 'Opening book + Tactician',
+    color: '#f3b666', style: 'The final challenger plays White. He starts with a book opening when one is available, then looks for tactics and checks how you might reply.',
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#111a16" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(media('demo-poster.jpg'), Astro.site).href} />
+    <link rel="icon" href={media('icon.png')} type="image/png" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="wordmark" href={home} aria-label="Fortemate home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        Fortemate
+      </a>
+      <nav aria-label="Explore Dice Chess Daily">
+        <a href="#how-to-play">How to play</a>
+        <a href="#opponents">Opponents</a>
+        <a href="#making-of">Making of</a>
+      </nav>
+      <a class="header-community" href={community}>r/Fortemate</a>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">A daily game for Reddit</p>
+          <h1 id="hero-title">Dice Chess<br /><em>Daily</em></h1>
+          <p class="hero-lead">Same opening roll. Six challengers.</p>
+          <p class="intro">Three dice decide which pieces you can move. Capture the opposing king and see how far you can climb in one run.</p>
+          <div class="actions">
+            <a class="button primary" href="#how-to-play">Watch gameplay</a>
+            <a class="button secondary" href={demo}>Open judging demo</a>
+          </div>
+          <p class="access-note">The contest demo opens in Reddit for approved viewers.</p>
+        </div>
+
+        <figure class="hero-art">
+          <img class="dragon" src={media('ashby.webp')} alt="Ashby, a mountain dragon with amber eyes and golden horns" width="256" height="256" fetchpriority="high" />
+          <div class="art-footer">
+            <figcaption class="hero-caption"><span>Ashby</span><small>Final challenger</small></figcaption>
+            <div class="hero-roll">
+              <ul class="dice" aria-label="Example opening roll: pawn, knight, rook">
+                {dice.map((die) => (<li><img src={media(`die-${die.icon}.png`)} alt="" width="34" height="34" /></li>))}
+              </ul>
+              <small>Example opening roll</small>
+            </div>
+          </div>
+        </figure>
+      </section>
+
+      <section id="how-to-play" class="play-section">
+        <div class="wrap play-grid">
+          <div>
+            <p class="eyebrow">How to play</p>
+            <h2>One roll can<br /><em>change the plan.</em></h2>
+            <ol class="rules">
+              <li><strong>Start on equal terms.</strong> Everyone gets the same opening roll for the day, a pawn die and two others. Later rolls are independent.</li>
+              <li><strong>Spend the dice you can.</strong> Pick a highlighted piece and a marked square. The game passes the turn automatically after the last playable move.</li>
+              <li><strong>Capture the king.</strong> A win sends you to the next challenger. Survive past Ashby to reach the Ascended Gauntlet.</li>
+            </ol>
+          </div>
+
+          <figure class="demonstration">
+            <video
+              controls
+              playsinline
+              preload="none"
+              width="1500"
+              height="1000"
+              poster={media('demo-poster.jpg')}
+              aria-label="Dice Chess Daily gameplay, 12-second silent demo"
+            >
+              <source src={media('dice-chess-daily.mp4')} type="video/mp4" />
+              <a href={media('dice-chess-daily.mp4')}>Open the gameplay video</a>
+            </video>
+            <figcaption>
+              An opening roll, a king capture, and the six challengers.
+              <details>
+                <summary>Video description</summary>
+                <p>A pawn, knight and rook spend their dice on the opening turn. Later, a knight clears a diagonal so a queen can capture the opposing king. The demo ends with portraits of the six opponents.</p>
+              </details>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="opponents" class="wrap opponents">
+        <div class="section-top">
+          <div>
+            <p class="eyebrow">The gauntlet</p>
+            <h2>Meet the <em>challengers.</em></h2>
+          </div>
+          <p>They use the same dice and rules you do. Each has a different way of choosing what to play.</p>
+        </div>
+
+        <ol class="roster">
+          {opponents.map((opponent, index) => (
+            <li class="opponent-card" style={`--accent: ${opponent.color}`}>
+              <div class="portrait-frame">
+                <img
+                  src={media(`${opponent.id}.webp`)}
+                  alt={`${opponent.name}, ${opponent.creature.toLowerCase()}`}
+                  width="256"
+                  height="256"
+                  loading="lazy"
+                />
+                <span class="stage">Stage {index + 1}</span>
+              </div>
+              <div class="opponent-copy">
+                <p class="creature">{opponent.creature}</p>
+                <h3>{opponent.name}</h3>
+                <p>{opponent.style}</p>
+                <p class="algorithm">{opponent.algorithm}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="making-of" class="making-section">
+        <div class="wrap making-grid">
+          <div>
+            <p class="eyebrow">Making of</p>
+            <h2>From the living room<br /><em>to Reddit.</em></h2>
+            <p class="making-intro">The Fire TV game and the Reddit gauntlet share Fortemate’s open-source rules engine. For Reddit, we built a challenge that a whole community can play on its own time.</p>
+            <div class="resource-links">
+              <a href="https://dicechess-tv.fortemate.com/">Fire TV project</a>
+              <a href={engine}>Engine documentation</a>
+              <a href={repo}>Reddit source code</a>
+            </div>
+          </div>
+          <div class="design-notes">
+            <article>
+              <h3>A starting point worth comparing</h3>
+              <p>The shared opening roll resets at midnight UTC. Your best run ranks by wins. When wins tie, fewer turns across the games you won comes first, followed by First Try and then earlier completion.</p>
+            </article>
+            <article>
+              <h3>Time to see the opponent move</h3>
+              <p>Each game starts at 3 minutes with 2 seconds added after a turn. Your clock starts after the opponent’s move animation finishes. With Reduce Motion enabled, the board shows the resulting position immediately.</p>
+            </article>
+            <article>
+              <h3>A challenge for the whole community</h3>
+              <p>Compare runs on the leaderboard, help the community reach its Ashby hunt goals, and share a score card without revealing the moves you played.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing wrap" aria-labelledby="closing-title">
+        <div>
+          <h2 id="closing-title">See you <em>at the board.</em></h2>
+          <p>Discuss openings, share ideas for new variants, or tell us how your first run went.</p>
+        </div>
+        <a class="button primary" href={community}>Visit r/Fortemate</a>
+      </section>
+    </main>
+
+    <footer class="wrap site-footer">
+      <a class="wordmark" href={home}>Fortemate</a>
+      <span>Dice Chess Daily</span>
+      <a href={devpost}>Hackathon entry</a>
+    </footer>
+  </body>
+</html>
